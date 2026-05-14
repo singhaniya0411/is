@@ -1,0 +1,104 @@
+# =========================================================
+# Product Cipher
+# Combination of Caesar Cipher + Rail Fence Cipher
+# =========================================================
+
+def caesar_encrypt(text, shift):
+    result = ""
+
+    for ch in text:
+        if ch.isalpha():
+            base = ord('A') if ch.isupper() else ord('a')
+            result += chr((ord(ch) - base + shift) % 26 + base)
+        else:
+            result += ch
+
+    return result
+
+
+def caesar_decrypt(cipher, shift):
+    return caesar_encrypt(cipher, -shift)
+
+
+def rail_fence_encrypt(text, rails):
+    fence = [[] for _ in range(rails)]
+
+    row = 0
+    direction = 1
+
+    for ch in text:
+        fence[row].append(ch)
+
+        row += direction
+
+        if row == 0 or row == rails - 1:
+            direction *= -1
+
+    result = ""
+
+    for rail in fence:
+        result += "".join(rail)
+
+    return result
+
+
+def rail_fence_decrypt(cipher, rails):
+    pattern = [['' for _ in range(len(cipher))] for _ in range(rails)]
+
+    row = 0
+    direction = 1
+
+    for col in range(len(cipher)):
+        pattern[row][col] = '*'
+
+        row += direction
+
+        if row == 0 or row == rails - 1:
+            direction *= -1
+
+    index = 0
+
+    for i in range(rails):
+        for j in range(len(cipher)):
+            if pattern[i][j] == '*':
+                pattern[i][j] = cipher[index]
+                index += 1
+
+    result = ""
+
+    row = 0
+    direction = 1
+
+    for col in range(len(cipher)):
+        result += pattern[row][col]
+
+        row += direction
+
+        if row == 0 or row == rails - 1:
+            direction *= -1
+
+    return result
+
+
+def product_encrypt(text, shift, rails):
+    step1 = caesar_encrypt(text, shift)
+    step2 = rail_fence_encrypt(step1, rails)
+
+    return step2
+
+
+def product_decrypt(cipher, shift, rails):
+    step1 = rail_fence_decrypt(cipher, rails)
+    step2 = caesar_decrypt(step1, shift)
+
+    return step2
+
+
+# Example
+msg = "HELLOWORLD"
+
+enc = product_encrypt(msg, 3, 3)
+dec = product_decrypt(enc, 3, 3)
+
+print("Encrypted:", enc)
+print("Decrypted:", dec)
