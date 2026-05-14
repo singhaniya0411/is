@@ -1,0 +1,70 @@
+# Polyalphabetic Cipher (Vigenere Cipher)
+# Encryption and Decryption in Python
+
+def generate_key(message, key):
+    key = list(key)
+    
+    if len(message) == len(key):
+        return "".join(key)
+    else:
+        for i in range(len(message) - len(key)):
+            key.append(key[i % len(key)])
+    
+    return "".join(key)
+
+
+def encrypt(message, key):
+    encrypted_text = []
+    key = generate_key(message, key)
+
+    for i in range(len(message)):
+        char = message[i]
+
+        if char.isalpha():
+            shift = ord(key[i].upper()) - ord('A')
+
+            if char.isupper():
+                encrypted_char = chr((ord(char) - ord('A') + shift) % 26 + ord('A'))
+            else:
+                encrypted_char = chr((ord(char) - ord('a') + shift) % 26 + ord('a'))
+
+            encrypted_text.append(encrypted_char)
+
+        else:
+            encrypted_text.append(char)
+
+    return "".join(encrypted_text)
+
+
+def decrypt(cipher_text, key):
+    decrypted_text = []
+    key = generate_key(cipher_text, key)
+
+    for i in range(len(cipher_text)):
+        char = cipher_text[i]
+
+        if char.isalpha():
+            shift = ord(key[i].upper()) - ord('A')
+
+            if char.isupper():
+                decrypted_char = chr((ord(char) - ord('A') - shift) % 26 + ord('A'))
+            else:
+                decrypted_char = chr((ord(char) - ord('a') - shift) % 26 + ord('a'))
+
+            decrypted_text.append(decrypted_char)
+
+        else:
+            decrypted_text.append(char)
+
+    return "".join(decrypted_text)
+
+
+# Main Program
+message = input("Enter message: ")
+key = input("Enter key: ")
+
+cipher = encrypt(message, key)
+print("Encrypted Text:", cipher)
+
+plain = decrypt(cipher, key)
+print("Decrypted Text:", plain)
