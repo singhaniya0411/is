@@ -1,0 +1,27 @@
+def caesar_encrypt(text, shift):
+    result = ""
+
+    for ch in text:
+        if ch.isalpha():
+            base = ord('A') if ch.isupper() else ord('a')
+            encrypted = chr((ord(ch) - base + shift) % 26 + base)
+            result += encrypted
+        else:
+            result += ch
+
+    return result
+
+
+def caesar_decrypt(cipher, shift):
+    return caesar_encrypt(cipher, -shift)
+
+
+
+msg = "HELLO WORLD"
+shift = 3
+
+enc = caesar_encrypt(msg, shift)
+dec = caesar_decrypt(enc, shift)
+
+print("Encrypted:", enc)
+print("Decrypted:", dec)

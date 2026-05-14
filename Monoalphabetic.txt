@@ -1,0 +1,42 @@
+# =========================================================
+# Monoalphabetic Cipher
+# =========================================================
+
+alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+key = "QWERTYUIOPASDFGHJKLZXCVBNM"
+
+
+def mono_encrypt(text):
+    result = ""
+
+    for ch in text.upper():
+        if ch in alphabet:
+            index = alphabet.index(ch)
+            result += key[index]
+        else:
+            result += ch
+
+    return result
+
+
+def mono_decrypt(cipher):
+    result = ""
+
+    for ch in cipher.upper():
+        if ch in key:
+            index = key.index(ch)
+            result += alphabet[index]
+        else:
+            result += ch
+
+    return result
+
+
+# Example
+msg = "HELLO"
+
+enc = mono_encrypt(msg)
+dec = mono_decrypt(enc)
+
+print("Encrypted:", enc)
+print("Decrypted:", dec)

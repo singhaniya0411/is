@@ -1,0 +1,73 @@
+# =========================================================
+# Hill Cipher
+# =========================================================
+
+import numpy as np
+
+
+def mod_inverse(a, m):
+    for i in range(1, m):
+        if (a * i) % m == 1:
+            return i
+    return None
+
+
+def hill_encrypt(message, key_matrix):
+    message = message.upper().replace(" ", "")
+
+    if len(message) % 2 != 0:
+        message += 'X'
+
+    result = ""
+
+    for i in range(0, len(message), 2):
+        pair = [
+            ord(message[i]) - ord('A'),
+            ord(message[i + 1]) - ord('A')
+        ]
+
+        encrypted = np.dot(key_matrix, pair) % 26
+
+        result += chr(encrypted[0] + ord('A'))
+        result += chr(encrypted[1] + ord('A'))
+
+    return result
+
+
+def hill_decrypt(cipher, key_matrix):
+    determinant = int(np.linalg.det(key_matrix))
+    determinant = determinant % 26
+
+    det_inverse = mod_inverse(determinant, 26)
+
+    adjoint = np.round(np.linalg.inv(key_matrix) * determinant).astype(int)
+
+    inverse_matrix = (det_inverse * adjoint) % 26
+
+    result = ""
+
+    for i in range(0, len(cipher), 2):
+        pair = [
+            ord(cipher[i]) - ord('A'),
+            ord(cipher[i + 1]) - ord('A')
+        ]
+
+        decrypted = np.dot(inverse_matrix, pair) % 26
+
+        result += chr(int(decrypted[0]) + ord('A'))
+        result += chr(int(decrypted[1]) + ord('A'))
+
+    return result
+
+
+# Example
+key = np.array([[3, 3],
+                [2, 5]])
+
+msg = "INFO"
+
+enc = hill_encrypt(msg, key)
+dec = hill_decrypt(enc, key)
+
+print("Encrypted:", enc)
+print("Decrypted:", dec)

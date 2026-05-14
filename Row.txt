@@ -1,0 +1,66 @@
+
+# =========================================================
+# Row Transposition Cipher
+# =========================================================
+
+import math
+
+
+def row_encrypt(text, key):
+    cols = len(key)
+    rows = math.ceil(len(text) / cols)
+
+    matrix = [['X' for _ in range(cols)] for _ in range(rows)]
+
+    index = 0
+
+    for i in range(rows):
+        for j in range(cols):
+            if index < len(text):
+                matrix[i][j] = text[index]
+                index += 1
+
+    result = ""
+
+    for num in sorted(list(key)):
+        col = key.index(num)
+
+        for row in range(rows):
+            result += matrix[row][col]
+
+    return result
+
+
+def row_decrypt(cipher, key):
+    cols = len(key)
+    rows = math.ceil(len(cipher) / cols)
+
+    matrix = [['' for _ in range(cols)] for _ in range(rows)]
+
+    index = 0
+
+    for num in sorted(list(key)):
+        col = key.index(num)
+
+        for row in range(rows):
+            matrix[row][col] = cipher[index]
+            index += 1
+
+    result = ""
+
+    for i in range(rows):
+        for j in range(cols):
+            result += matrix[i][j]
+
+    return result.rstrip('X')
+
+
+# Example
+msg = "HELLOWORLD"
+key = [3, 1, 4, 2]
+
+enc = row_encrypt(msg, key)
+dec = row_decrypt(enc, key)
+
+print("Encrypted:", enc)
+print("Decrypted:", dec)

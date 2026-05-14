@@ -1,0 +1,72 @@
+# =========================================================
+# Rail Fence Cipher
+# =========================================================
+
+def rail_fence_encrypt(text, rails):
+    fence = [[] for _ in range(rails)]
+
+    row = 0
+    direction = 1
+
+    for ch in text:
+        fence[row].append(ch)
+
+        row += direction
+
+        if row == 0 or row == rails - 1:
+            direction *= -1
+
+    result = ""
+
+    for rail in fence:
+        result += "".join(rail)
+
+    return result
+
+
+def rail_fence_decrypt(cipher, rails):
+    pattern = [['' for _ in range(len(cipher))] for _ in range(rails)]
+
+    row = 0
+    direction = 1
+
+    for col in range(len(cipher)):
+        pattern[row][col] = '*'
+
+        row += direction
+
+        if row == 0 or row == rails - 1:
+            direction *= -1
+
+    index = 0
+
+    for i in range(rails):
+        for j in range(len(cipher)):
+            if pattern[i][j] == '*' and index < len(cipher):
+                pattern[i][j] = cipher[index]
+                index += 1
+
+    result = ""
+
+    row = 0
+    direction = 1
+
+    for col in range(len(cipher)):
+        result += pattern[row][col]
+
+        row += direction
+
+        if row == 0 or row == rails - 1:
+            direction *= -1
+
+    return result
+
+
+# Example
+msg = "HELLOWORLD"
+
+enc = rail_fence_encrypt(msg, 3)
+dec = rail_fence_decrypt(enc, 3)
+
+print("Encrypted:", enc)
+print("Decrypted:", dec)

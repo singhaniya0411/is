@@ -1,0 +1,115 @@
+import string
+
+
+def generate_matrix(key):
+    key = key.upper().replace("J", "I")
+    matrix = []
+    used = set()
+
+    for ch in key:
+        if ch not in used and ch.isalpha():
+            matrix.append(ch)
+            used.add(ch)
+
+    for ch in string.ascii_uppercase:
+        if ch not in used and ch != 'J':
+            matrix.append(ch)
+            used.add(ch)
+
+    return [matrix[i:i+5] for i in range(0, 25, 5)]
+
+
+def find_position(matrix, ch):
+    for i in range(5):
+        for j in range(5):
+            if matrix[i][j] == ch:
+                return i, j
+
+
+def prepare_text(text):
+    text = text.upper().replace("J", "I")
+    result = ""
+
+    i = 0
+    while i < len(text):
+        a = text[i]
+
+        if i + 1 < len(text):
+            b = text[i + 1]
+        else:
+            b = 'X'
+
+        if a == b:
+            result += a + 'X'
+            i += 1
+        else:
+            result += a + b
+            i += 2
+
+    if len(result) % 2 != 0:
+        result += 'X'
+
+    return result
+
+
+def playfair_encrypt(text, key):
+    matrix = generate_matrix(key)
+    text = prepare_text(text)
+
+    cipher = ""
+
+    for i in range(0, len(text), 2):
+        a, b = text[i], text[i+1]
+
+        row1, col1 = find_position(matrix, a)
+        row2, col2 = find_position(matrix, b)
+
+        if row1 == row2:
+            cipher += matrix[row1][(col1 + 1) % 5]
+            cipher += matrix[row2][(col2 + 1) % 5]
+
+        elif col1 == col2:
+            cipher += matrix[(row1 + 1) % 5][col1]
+            cipher += matrix[(row2 + 1) % 5][col2]
+
+        else:
+            cipher += matrix[row1][col2]
+            cipher += matrix[row2][col1]
+
+    return cipher
+
+
+def playfair_decrypt(cipher, key):
+    matrix = generate_matrix(key)
+
+    text = ""
+
+    for i in range(0, len(cipher), 2):
+        a, b = cipher[i], cipher[i+1]
+
+        row1, col1 = find_position(matrix, a)
+        row2, col2 = find_position(matrix, b)
+
+        if row1 == row2:
+            text += matrix[row1][(col1 - 1) % 5]
+            text += matrix[row2][(col2 - 1) % 5]
+
+        elif col1 == col2:
+            text += matrix[(row1 - 1) % 5][col1]
+            text += matrix[(row2 - 1) % 5][col2]
+
+        else:
+            text += matrix[row1][col2]
+            text += matrix[row2][col1]
+
+    return text
+
+
+msg = "HELLO"
+key = "MONARCHY"
+
+enc = playfair_encrypt(msg, key)
+dec = playfair_decrypt(enc, key)
+
+print("Encrypted:", enc)
+print("Decrypted:", dec)
